@@ -14,21 +14,16 @@
   <div class="pk-filters">
     <ion-searchbar mode="ios" [(ngModel)]="search" placeholder="Code or vehicle..."></ion-searchbar>
     <div class="pk-filter-row">
-      <ion-select class="pk-filter" mode="ios" interface="action-sheet" placeholder="All statuses"
-        [(ngModel)]="fStatus" (ionChange)="getBookings()">
-        <ion-select-option *ngFor="let s of statusArr" [value]="s.value">{{s.label}}</ion-select-option>
-      </ion-select>
-      <ion-select class="pk-filter" mode="ios" interface="action-sheet" placeholder="All sites"
-        [(ngModel)]="fSite" (ionChange)="onFilterSite()">
-        <ion-select-option value="">All sites</ion-select-option>
-        <ion-select-option *ngFor="let s of siteArr" [value]="s.id">{{s.name}}</ion-select-option>
-      </ion-select>
+      <div class="pk-filter pk-filter-btn" (click)="pickStatus()">
+        <span>{{statusName}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+      </div>
+      <div class="pk-filter pk-filter-btn" (click)="pickFilterSite()">
+        <span>{{nameOf(siteArr, fSite) || 'All sites'}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+      </div>
     </div>
-    <ion-select *ngIf="fSite" class="pk-filter" mode="ios" interface="action-sheet" placeholder="All zones"
-      [(ngModel)]="fZone" (ionChange)="getBookings()">
-      <ion-select-option value="">All zones</ion-select-option>
-      <ion-select-option *ngFor="let z of fZoneArr" [value]="z.id">{{z.name}}</ion-select-option>
-    </ion-select>
+    <div *ngIf="fSite" class="pk-filter pk-filter-btn" (click)="pickFilterZone()">
+      <span>{{nameOf(fZoneArr, fZone) || 'All zones'}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+    </div>
   </div>
 
   <div class="fb-loading" *ngIf="isLoading && !bookingArr.length">
@@ -124,21 +119,20 @@
       <h3>Where & When <span class="fb-count" *ngIf="duration">{{duration}}</span></h3>
     </div>
     <ion-card-content>
-      <section class="inputbox">
+      <!-- Site: search wala picker (neeche modal) -->
+      <section class="inputbox" (click)="pickSite()">
         <ion-text color="primary">Site <ion-text color="danger">*</ion-text></ion-text>
         <ion-item lines="none">
-          <ion-select mode="ios" interface="action-sheet" placeholder="Select site" [(ngModel)]="site_id" (ionChange)="onSiteChange()">
-            <ion-select-option *ngFor="let s of siteArr" [value]="s.id">{{s.name}}</ion-select-option>
-          </ion-select>
+          <ion-input type="text" [value]="nameOf(siteArr, site_id)" placeholder="Select site" readonly></ion-input>
+          <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
         </ion-item>
       </section>
 
-      <section class="inputbox">
+      <section class="inputbox" (click)="pickZone()">
         <ion-text color="primary">Zone <ion-text color="danger">*</ion-text></ion-text>
         <ion-item lines="none">
-          <ion-select mode="ios" interface="action-sheet" [placeholder]="site_id ? 'Select zone' : 'Select site first'" [disabled]="!site_id" [(ngModel)]="zone_id" (ionChange)="getSlots()">
-            <ion-select-option *ngFor="let z of zoneArr" [value]="z.id">{{z.name}}</ion-select-option>
-          </ion-select>
+          <ion-input type="text" [value]="nameOf(zoneArr, zone_id)" [placeholder]="site_id ? 'Select zone' : 'Select site first'" readonly></ion-input>
+          <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
         </ion-item>
       </section>
 
@@ -244,3 +238,6 @@
     </ion-col>
   </ion-row>
 </ng-container>
+
+<!-- Sab selects ka search picker -->
+<app-pk-picker></app-pk-picker>

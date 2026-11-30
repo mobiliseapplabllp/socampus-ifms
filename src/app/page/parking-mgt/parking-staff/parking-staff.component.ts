@@ -1,8 +1,9 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import * as moment from 'moment';
 import { AlertController } from '@ionic/angular';
 import { CommonService } from 'src/app/provider/common/common.service';
 import { ParkingService } from 'src/app/provider/parking/parking.service';
+import { PkPickerComponent } from '../pk-picker/pk-picker.component';
 
 // Staff (surface = admin) — web ka "Parking Bookings" screen
 // Tab 1: All Bookings (filters + In / Out / Cancel / Delete)
@@ -224,6 +225,47 @@ export class ParkingStaffComponent implements OnInit, OnDestroy {
     // Default: abhi se kal tak (24 ghante)
     this.validFrom = moment().format();
     this.validTo = moment().add(1, 'day').format();
+  }
+
+  // ---- Select picker (search ke saath) — sab selects isi se khulte hain ----
+  @ViewChild(PkPickerComponent) picker!: PkPickerComponent;
+
+  // list ko picker format { id, name } me
+  private opts(list: any[], all?: string): any[] {
+    const arr = (list || []).map((x: any) => ({ id: x.id, name: x.name }));
+    return all ? [{ id: '', name: all }, ...arr] : arr;
+  }
+
+  nameOf(list: any[], id: any): string {
+    const x = (list || []).find((o: any) => o.id == id);
+    return x ? x.name : '';
+  }
+
+  get statusName(): string {
+    const st = this.statusArr.find(x => x.value === this.fStatus);
+    return st ? st.label : 'All statuses';
+  }
+
+  pickStatus() {
+    const list = this.statusArr.map(x => ({ id: x.value, name: x.label }));
+    this.picker.open('Select Status', 'flag-outline', list, this.fStatus, id => { this.fStatus = id; this.getBookings(); });
+  }
+
+  pickFilterSite() {
+    this.picker.open('Select Site', 'business-outline', this.opts(this.siteArr, 'All sites'), this.fSite, id => { this.fSite = id; this.onFilterSite(); });
+  }
+
+  pickFilterZone() {
+    this.picker.open('Select Zone', 'car-outline', this.opts(this.fZoneArr, 'All zones'), this.fZone, id => { this.fZone = id; this.getBookings(); });
+  }
+
+  pickSite() {
+    this.picker.open('Select Site', 'business-outline', this.opts(this.siteArr), this.site_id, id => { this.site_id = id; this.onSiteChange(); });
+  }
+
+  pickZone() {
+    if (!this.site_id) { return; }
+    this.picker.open('Select Zone', 'car-outline', this.opts(this.zoneArr), this.zone_id, id => { this.zone_id = id; this.getSlots(); });
   }
 
   onSiteChange() {

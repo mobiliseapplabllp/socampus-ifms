@@ -205,30 +205,27 @@
           <h3>Where</h3>
         </div>
         <ion-card-content>
-          <section class="inputbox">
+          <section class="inputbox" (click)="pickOrg()">
             <ion-text color="primary">Organisation <ion-text color="danger">*</ion-text></ion-text>
             <ion-item lines="none">
-              <ion-select mode="ios" interface="action-sheet" placeholder="Select organisation" [(ngModel)]="organisation_id" (ionChange)="onOrgChange()">
-                <ion-select-option *ngFor="let o of orgArr" [value]="o.id">{{o.name}}</ion-select-option>
-              </ion-select>
+              <ion-input type="text" [value]="nameOf(orgArr, organisation_id)" placeholder="Select organisation" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
             </ion-item>
           </section>
 
-          <section class="inputbox" *ngIf="organisation_id">
+          <section class="inputbox" *ngIf="organisation_id" (click)="pickSite()">
             <ion-text color="primary">Site <ion-text color="danger">*</ion-text></ion-text>
             <ion-item lines="none">
-              <ion-select mode="ios" interface="action-sheet" placeholder="Select site" [(ngModel)]="site_id" (ionChange)="onSiteChange()">
-                <ion-select-option *ngFor="let s of siteArr" [value]="s.id">{{s.name}}</ion-select-option>
-              </ion-select>
+              <ion-input type="text" [value]="nameOf(siteArr, site_id)" placeholder="Select site" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
             </ion-item>
           </section>
 
-          <section class="inputbox" *ngIf="site_id">
+          <section class="inputbox" *ngIf="site_id" (click)="pickZone()">
             <ion-text color="primary">Zone <ion-text color="danger">*</ion-text></ion-text>
             <ion-item lines="none">
-              <ion-select mode="ios" interface="action-sheet" [placeholder]="isZoneLoading ? 'Loading...' : 'Select zone'" [(ngModel)]="zone_id" (ionChange)="onZoneChange()">
-                <ion-select-option *ngFor="let z of zoneArr" [value]="z.id">{{z.name}}{{z.code ? ' (' + z.code + ')' : ''}}</ion-select-option>
-              </ion-select>
+              <ion-input type="text" [value]="zoneName" [placeholder]="isZoneLoading ? 'Loading...' : 'Select zone'" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
             </ion-item>
             <p class="pk-hint" *ngIf="!isZoneLoading && !zoneArr.length">No parking zones at this site</p>
           </section>
@@ -351,12 +348,11 @@
           <h3>Add vehicle</h3>
         </div>
         <ion-card-content>
-          <section class="inputbox">
+          <section class="inputbox" (click)="pickVehicleType()">
             <ion-text color="primary">Vehicle type <ion-text color="danger">*</ion-text></ion-text>
             <ion-item lines="none">
-              <ion-select mode="ios" interface="action-sheet" [(ngModel)]="newVehicleType">
-                <ion-select-option *ngFor="let t of vehicleTypes" [value]="t.value">{{t.label}}</ion-select-option>
-              </ion-select>
+              <ion-input type="text" [value]="vehicleTypeName" placeholder="Select vehicle type" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
             </ion-item>
           </section>
           <section class="inputbox">
@@ -388,3 +384,6 @@
     </ion-content>
   </ng-template>
 </ion-modal>
+
+<!-- Sab selects ka search picker -->
+<app-pk-picker></app-pk-picker>

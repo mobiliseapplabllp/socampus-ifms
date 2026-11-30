@@ -6,6 +6,7 @@ import * as qrcodeNs from 'qrcode-generator';
 import { CommonService } from 'src/app/provider/common/common.service';
 import { ParkingService } from 'src/app/provider/parking/parking.service';
 import { ParkingStaffComponent } from './parking-staff/parking-staff.component';
+import { PkPickerComponent } from './pk-picker/pk-picker.component';
 
 // library CommonJS (`export =`) aur ESM (default) dono roop me aati hai
 const makeQr: any = (qrcodeNs as any).default || qrcodeNs;
@@ -19,6 +20,7 @@ const makeQr: any = (qrcodeNs as any).default || qrcodeNs;
 export class ParkingMgtPage implements OnInit, OnDestroy {
 
   @ViewChild(ParkingStaffComponent) staff?: ParkingStaffComponent;
+  @ViewChild(PkPickerComponent) picker!: PkPickerComponent;   // sab selects ka search picker
 
   // ---------------- Session ----------------
   isSigningIn = false;
@@ -356,6 +358,42 @@ export class ParkingMgtPage implements OnInit, OnDestroy {
       },
       complete: () => { this.isZoneLoading = false; }
     });
+  }
+
+  // ---------------- Select picker (search ke saath) ----------------
+  nameOf(list: any[], id: any): string {
+    const x = (list || []).find((o: any) => o.id == id);
+    return x ? x.name : '';
+  }
+
+  get zoneName(): string {
+    const z = this.zoneArr.find((o: any) => o.id == this.zone_id);
+    return z ? z.name + (z.code ? ' (' + z.code + ')' : '') : '';
+  }
+
+  pickOrg() {
+    const list = this.orgArr.map((o: any) => ({ id: o.id, name: o.name }));
+    this.picker.open('Select Organisation', 'git-network-outline', list, this.organisation_id, id => { this.organisation_id = id; this.onOrgChange(); });
+  }
+
+  pickSite() {
+    const list = this.siteArr.map((o: any) => ({ id: o.id, name: o.name }));
+    this.picker.open('Select Site', 'business-outline', list, this.site_id, id => { this.site_id = id; this.onSiteChange(); });
+  }
+
+  pickZone() {
+    const list = this.zoneArr.map((z: any) => ({ id: z.id, name: z.name + (z.code ? ' (' + z.code + ')' : '') }));
+    this.picker.open('Select Zone', 'car-outline', list, this.zone_id, id => { this.zone_id = id; this.onZoneChange(); });
+  }
+
+  get vehicleTypeName(): string {
+    const t = this.vehicleTypes.find(x => x.value === this.newVehicleType);
+    return t ? t.label : '';
+  }
+
+  pickVehicleType() {
+    const list = this.vehicleTypes.map(t => ({ id: t.value, name: t.label }));
+    this.picker.open('Select Vehicle Type', 'car-sport-outline', list, this.newVehicleType, id => { this.newVehicleType = id; });
   }
 
   onZoneChange() {

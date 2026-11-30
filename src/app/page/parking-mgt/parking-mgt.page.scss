@@ -418,6 +418,15 @@ ion-content.picker-content {
   font-size: 13px;
   font-weight: 600;
 }
+// filter ka button (tap -> search picker)
+.pk-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ion-icon { flex-shrink: 0; color: #94a3b8; }
+}
 
 // Card details + action buttons
 .pk-sub-line { margin: 2px 0 0 20px; font-size: 12.5px; color: #64748b; }
