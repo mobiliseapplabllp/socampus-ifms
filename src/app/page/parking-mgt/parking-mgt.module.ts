@@ -7,6 +7,7 @@ import { IonicModule } from '@ionic/angular';
 import { ParkingMgtPageRoutingModule } from './parking-mgt-routing.module';
 
 import { ParkingMgtPage } from './parking-mgt.page';
+import { ParkingStaffComponent } from './parking-staff/parking-staff.component';
 
 @NgModule({
   imports: [
@@ -15,6 +16,6 @@ import { ParkingMgtPage } from './parking-mgt.page';
     IonicModule,
     ParkingMgtPageRoutingModule
   ],
-  declarations: [ParkingMgtPage]
+  declarations: [ParkingMgtPage, ParkingStaffComponent]
 })
 export class ParkingMgtPageModule {}

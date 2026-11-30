@@ -77,6 +77,21 @@ export class TokenInterceptor implements HttpInterceptor {
     // IFMS ka token1 yahan nahi jaata, aur Mailroom ka 401 IFMS se logout nahi karta
     // (MailroomService 401 par SSO dobara chala kar request retry karta hai).
     // Note: `sso/mailroom` khud IFMS API hai, wo neeche normal IFMS flow (token1) se jaata hai.
+    // ===================== Parking (PMS) - START =====================
+    // PMS ka apna token hai: `pms_token` (ParkingService.signIn se aata hai).
+    // - PMS APIs me IFMS ka token1/Referer1 nahi bhejna
+    // - PMS ka 401 aane par IFMS se logout nahi karna (ParkingService SSO dobara chala ke retry karta hai)
+    // - sso/exchange me token nahi lagta (st_token body me jaata hai)
+    // Note: `sso/initiate` khud IFMS API hai, wo neeche normal IFMS flow (token1) se jaata hai.
+    if (request.url.startsWith(environment.pmsUrl)) {
+      let pmsHeaders = request.headers.set('Accept', 'application/json');
+      const pmsToken = localStorage.getItem('pms_token');
+      if (pmsToken && !request.url.includes('/auth/sso/exchange')) {
+        pmsHeaders = pmsHeaders.set('Authorization', `Bearer ${pmsToken}`);
+      }
+      return next.handle(request.clone({ headers: pmsHeaders }));
+    }
+    // ===================== Parking (PMS) - END =======================
     if (MailroomSession.isMailroomUrl(request.url)) {
       return next.handle(request.clone({ setHeaders: MailroomSession.headersFor(request.url) }));
     }
