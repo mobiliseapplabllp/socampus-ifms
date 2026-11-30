@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { CommonService } from 'src/app/provider/common/common.service';
 
 export interface SomartCartLine {
   mtrl_id: number;
@@ -41,7 +42,7 @@ export class SomartService {
   private imageQueue: number[] = [];
   private imageBusy = 0;
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private common: CommonService) {
     try { this.cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]') || []; } catch { this.cart = []; }
   }
 
@@ -242,8 +243,14 @@ export class SomartService {
     return {
       name: first('user_name', 'name', 'full_name') || [u.first_name, u.last_name].filter(Boolean).join(' '),
       email: first('email', 'user_email', 'email_id'),
-      phone: first('phone', 'mobile', 'mobile_no', 'contact_no', 'phone_no'),
+      phone: this.plainPhone(first('phone', 'mobile', 'mobile_no', 'contact_no', 'phone_no')),
     };
+  }
+
+  /** localStorage me phone encrypted (Laravel) aata hai -> plain number bhejna hai */
+  private plainPhone(phone: string): string {
+    if (!phone || /^[0-9+\-\s]+$/.test(phone)) { return phone; }   // already plain
+    return this.common.decryptValue(phone) || '';
   }
 
   /** "2026-11-28 15:04:48" (IST) -> date pipe ke layak (iOS space wala format nahi samajhta) */
