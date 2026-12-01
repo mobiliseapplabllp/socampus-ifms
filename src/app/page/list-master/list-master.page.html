@@ -83,4 +83,15 @@
   <ion-button (click)="testRoute('/feedback')">Feedback</ion-button>  
   <app-menu [didEnter]="didEnter"></app-menu>
   <app-pending-task [eventChange]="eventChange" [didEnter]="didEnter"  *ngIf="isInternet"></app-pending-task>
+  <!-- FAB ke peeche last card chhup na jaye -->
+  <div class="raise-fab-spacer"></div>
+
+  <!-- Raise FAB: chhota gol icon <-> bada pill "Raise Request", animation sirf CSS se (koi timer nahi) -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="isInternet">
+    <button class="raise-fab" (click)="openRaisePage()" aria-label="Raise Request">
+      <span class="raise-fab__pulse"></span>
+      <ion-icon name="megaphone-outline" class="raise-fab__icon"></ion-icon>
+      <span class="raise-fab__label">Raise Request</span>
+    </button>
+  </ion-fab>
 </ion-content>

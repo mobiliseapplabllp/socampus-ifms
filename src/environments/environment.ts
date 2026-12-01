@@ -25,6 +25,7 @@ export const environment = {
   ssoUrl: 'https://socampusifms.mobilisepro.com/',
   referUrl: 'https://socampusifms.mobilisepro.com/',
   liveLocationUrl: 'https://socampusifms.mobilisepro.com/be/api/gps-mobile/ping',
+  socampusAiUrl: 'https://socampusaidemo.mobilisepro.com/',
   isProd: false,  
   // url: 'https://mobileapproxyprod.mobilisepro.com/https://socampusdev.mobilisepro.com/be/api/', // ios k liye abhi proxy server lagega
   // url1: 'https://mobileapproxyprod.mobilisepro.com/https://socampusdev.mobilisepro.com/',
@@ -51,6 +52,8 @@ export const environment = {
   // VMS (Atithi) - visitor management APIs
   vmsUrl: 'https://atithidev.onmobilise.com/api',
   vmsPortalUrl: 'https://atithi.onmobilise.com',
+  // SoCampus AI - home page ka "Raise Request" button isi host ka `m/raise` page kholta hai
+  
   // Mail Room Management API base, e.g. 'https://mailroom.example.com/api/v1'.
   // Khaali chhodne par base `sso/mailroom` ke url ke origin se banta hai (origin + '/api/v1').
   mailroomUrl: '',

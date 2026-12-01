@@ -421,6 +421,21 @@ export class ListMasterPage implements OnInit {
     this.router.navigateByUrl('/list-master/offline-data');
   }
 
+  // Raise Request: SoCampus AI ka raise page app ke andar (_blank = in-app webview) khulta hai.
+  // Host environment.socampusAiUrl se, username login wale user ka (har baar taza, taaki
+  // user badalne par purana username na jaye).
+  openRaisePage() {
+    let user: any = this.userData;
+    try { user = JSON.parse(localStorage.getItem('user') || 'null') || this.userData; } catch { /* purana hi */ }
+    const username = user?.username;
+    if (!username) {
+      this.common.presentToast('User details not found, please login again', 'warning');
+      return;
+    }
+    const url = `${environment.socampusAiUrl}m/raise?username=${encodeURIComponent(username)}`;
+    this.iab.create(url, '_blank', 'location=no,toolbar=yes,hideurlbar=yes,closebuttoncaption=Close,zoom=no');
+  }
+
   testRoute(url: string) {
     this.router.navigateByUrl(url);
   }
