@@ -1,11 +1,45 @@
+<!-- Menu ki list lambi hai - naam se dhoondhne ke liye search -->
+<div class="ms-search" *ngIf="menuItems.length">
+  <ion-icon class="ms-search-icon" name="search-outline"></ion-icon>
+  <input
+    class="ms-search-input"
+    type="search"
+    inputmode="search"
+    enterkeyhint="search"
+    autocomplete="off"
+    autocorrect="off"
+    spellcheck="false"
+    placeholder="Search menu"
+    aria-label="Search menu"
+    [value]="searchText"
+    (input)="onSearch($any($event.target).value)"
+    (keyup.enter)="$any($event.target).blur()">
+  <button class="ms-search-clear" type="button" *ngIf="searchText" (click)="clearSearch()" aria-label="Clear search">
+    <ion-icon name="close-circle"></ion-icon>
+  </button>
+</div>
+
 <!-- Pehle yahan ion-slides tha - Swiper har touch par JS chalata hai, isliye
      khisakne me dheema lagta tha. Ye seedha CSS scroll hai, browser khud
-     sambhalta hai, isliye ungli ke saath chalta hai -->
-<div class="ms-scroller">
-  <button class="ms-tile" *ngFor="let val of menuItems" (click)="openPage(val)">
-    <span class="ms-icon">
-      <img class="ms-glyph" [src]="val.icon_path" [alt]="val.smnu_desc">
-    </span>
-    <span class="ms-label">{{ val.smnu_desc | substring: '10' }}</span>
-  </button>
+     sambhalta hai, isliye ungli ke saath chalta hai.
+     Har page poori chaudai ka hai (3 line), isliye aadha tile kabhi nahi dikhta -->
+<div class="ms-scroller" #scroller [hidden]="!pages.length">
+  <div class="ms-page" *ngFor="let page of pages" [style.--ms-cols]="colsPerPage">
+    <button class="ms-tile" *ngFor="let val of page" (click)="openPage(val)">
+      <span class="ms-icon">
+        <img class="ms-glyph" [src]="val.icon_path" [alt]="val.smnu_desc">
+      </span>
+      <span class="ms-label">{{ val.smnu_desc | substring: '14' }}</span>
+    </button>
+  </div>
+</div>
+
+<div class="ms-dots" *ngIf="pages.length > 1">
+  <button class="ms-dot" type="button" *ngFor="let page of pages; let i = index"
+    [class.is-active]="i === activePage" (click)="goToPage(i)"
+    [attr.aria-label]="'Menu page ' + (i + 1)"></button>
+</div>
+
+<div class="ms-empty" *ngIf="menuItems.length && !filteredItems.length">
+  No menu found for "{{ searchText }}"
 </div>

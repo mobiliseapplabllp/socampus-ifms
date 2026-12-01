@@ -110,6 +110,9 @@
     </ion-header>
 
     <ion-content class="menu-content" scroll-y="true">
+      <p class="menu-section-title" *ngIf="myMenu?.length">Menu</p>
+      <!-- Saare item ek hi card me, beech me patli line - alag-alag card se list
+           bahut lambi lagti thi -->
       <ion-list class="menu-list" lines="none">
         <ion-menu-toggle
           [autoHide]="false"
@@ -128,22 +131,23 @@
             <ion-icon name="chevron-forward-outline" slot="end" class="menu-item-chevron"></ion-icon>
           </ion-item>
         </ion-menu-toggle>
-
-        <div class="menu-divider" role="separator"></div>
-
-        <ion-item class="menu-item menu-item--logout" button detail="false" (click)="logout()">
-          <ion-icon name="log-out-outline" slot="start" class="menu-item-ion-icon"></ion-icon>
-          <ion-label class="menu-item-label">Logout</ion-label>
-        </ion-item>
       </ion-list>
     </ion-content>
 
+    <!-- Logout ab footer me - pehle list ke sabse neeche tha, lambi menu me
+         wahan tak scroll karna padta tha -->
     <ion-footer class="menu-footer ion-no-border">
       <ion-toolbar class="menu-footer-toolbar">
-        <button type="button" class="version-chip" (click)="appUrl()">
-          <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
-          <span>Version {{ appVersion || '—' }}</span>
-        </button>
+        <div class="menu-footer-inner">
+          <button type="button" class="menu-logout" (click)="logout()">
+            <ion-icon name="log-out-outline" aria-hidden="true"></ion-icon>
+            <span>Logout</span>
+          </button>
+          <button type="button" class="version-chip" (click)="appUrl()">
+            <ion-icon name="information-circle-outline" aria-hidden="true"></ion-icon>
+            <span>Version {{ appVersion || '—' }}</span>
+          </button>
+        </div>
       </ion-toolbar>
     </ion-footer>
   </ion-menu>

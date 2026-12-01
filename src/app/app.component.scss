@@ -1,16 +1,26 @@
 // ——— App side menu ———
+// Menu ka apna background - header ke gol kono ke peeche yahi dikhta hai
+ion-menu {
+  --background: #f6f7fb;
+}
+
 .menu-header {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+  // Neeche ke kone gol - home ke Helpdesk card jaisa
+  border-radius: 0 0 24px 24px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px -14px rgba(40, 56, 151, 0.7);
 }
 
 .menu-toolbar {
   --min-height: auto;
   --padding-top: 0;
   --padding-bottom: 0;
+  // color="primary" hai, isliye background --ion-color-base se aata hai
+  --ion-color-base: linear-gradient(160deg, #3447b3 0%, var(--ion-color-primary) 45%, #1c2670 100%) !important;
 }
 
 .menu-toolbar-inner {
-  padding: 16px 16px 20px;
+  padding: 18px 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -25,8 +35,9 @@
 .menu-avatar {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,8 +75,8 @@
 
 .menu-user-type {
   text-transform: capitalize;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   font-size: 0.75rem;
   font-weight: 600;
@@ -73,10 +84,10 @@
 
 // Punch card (on primary toolbar)
 .punch-card {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
   padding: 12px 14px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .punch-card-head {
@@ -99,8 +110,8 @@
 
 // Permission list - Availability se pehle wala step
 .perm-card {
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
   padding: 12px 14px 14px;
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
@@ -203,7 +214,11 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.875rem;
+  // Pill - haalat ek nazar me alag dikhe
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 0.8125rem;
   font-weight: 600;
   color: #ffb4b4;
 
@@ -217,10 +232,12 @@
 }
 
 .punch-action {
-  margin-top: 10px;
-  --border-radius: 10px;
-  height: 36px;
-  font-weight: 600;
+  margin-top: 12px;
+  --border-radius: 12px;
+  --box-shadow: none;
+  height: 42px;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .punch-side-label {
@@ -257,146 +274,152 @@ ion-toggle.toggle--out {
 
 // Menu body
 .menu-content {
-  --background: var(--ion-color-light, #f4f5f8);
+  --background: #f6f7fb;
 }
 
+.menu-section-title {
+  margin: 18px 22px 8px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a90a8;
+}
+
+// Ek hi safed card - border wahi halka primary jo home ke tiles par hai
 .menu-list {
-  background: transparent;
-  padding: 12px 10px 24px;
+  margin: 0 12px 16px;
+  padding: 4px 0;
+  border: 1px solid rgba(40, 56, 151, 0.12);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px -12px rgba(31, 36, 64, 0.25);
+  overflow: hidden;
 }
 
 .menu-item {
-  --background: var(--ion-background-color, #fff);
-  --border-radius: 12px;
+  --background: transparent;
+  --background-activated: rgba(40, 56, 151, 0.08);
   --padding-start: 12px;
-  --padding-end: 10px;
-  --inner-padding-end: 8px;
-  --min-height: 52px;
-  margin-bottom: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --padding-end: 8px;
+  --inner-padding-end: 6px;
+  --min-height: 54px;
+  position: relative;
+}
 
-  &:last-of-type {
-    margin-bottom: 0;
-  }
+// Item ke beech patli line - icon ke baad se shuru, iOS settings jaisi
+ion-menu-toggle + ion-menu-toggle .menu-item::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 14px;
+  left: 64px;
+  height: 1px;
+  background: #eef0f6;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .menu-item-icon-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: var(--ion-color-light, #f4f5f8);
-  margin-inline-end: 4px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(40, 56, 151, 0.08);
+  margin: 8px 12px 8px 0;
 }
 
+// Icon kaali aati hai - home ke tiles wale filter se primary neeli
 .menu-item-icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
-}
-
-.menu-item-ion-icon {
-  font-size: 22px;
-  margin-inline-end: 4px;
-  color: var(--ion-color-danger, #eb445a);
+  filter: brightness(0) saturate(100%) invert(28%) sepia(45%) saturate(1450%)
+    hue-rotate(191deg) brightness(93%) contrast(92%);
 }
 
 .menu-item-label {
   font-weight: 600;
   font-size: 0.9375rem;
   letter-spacing: -0.01em;
+  color: #1f2440;
 }
 
 .menu-item-chevron {
-  font-size: 18px;
-  color: var(--ion-color-medium, #92949c);
-  opacity: 0.7;
+  font-size: 16px;
+  color: #b3b8cc;
 }
 
-.menu-item--logout {
-  --background: rgba(var(--ion-color-danger-rgb, 235, 68, 90), 0.08);
-
-  .menu-item-label {
-    color: var(--ion-color-danger-shade, #cf3c4f);
-    font-weight: 700;
-  }
+// Footer - Logout aur version, hamesha neeche dikhte hain
+.menu-footer {
+  border-top: 1px solid #e8eaf2;
 }
 
-.menu-divider {
-  height: 1px;
-  margin: 16px 8px;
-  background: var(--ion-color-step-150, #d7d8da);
-  opacity: 0.6;
-}
-
-// Footer version
 .menu-footer-toolbar {
-  --min-height: 52px;
-  --background: var(--ion-color-light, #f4f5f8);
+  --min-height: auto;
+  --background: #ffffff;
   --border-width: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.menu-footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 12px 12px 6px;
+}
+
+.menu-logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  border: 1px solid rgba(var(--ion-color-danger-rgb, 235, 68, 90), 0.25);
+  border-radius: 14px;
+  background: rgba(var(--ion-color-danger-rgb, 235, 68, 90), 0.08);
+  color: var(--ion-color-danger-shade, #cf3c4f);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+
+  ion-icon {
+    font-size: 20px;
+  }
+
+  &:active {
+    background: rgba(var(--ion-color-danger-rgb, 235, 68, 90), 0.16);
+  }
 }
 
 .version-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  margin: 0 auto;
-  padding: 8px 14px;
+  gap: 5px;
+  // Tap ki jagah poori chaudai, dikhne me sirf chhota text
+  min-height: 36px;
   border: none;
-  border-radius: 999px;
-  background: var(--ion-color-step-100, #e7e8ea);
-  color: var(--ion-color-medium-shade, #737373);
+  background: transparent;
+  color: #8a90a8;
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
 
   ion-icon {
-    font-size: 16px;
-    opacity: 0.85;
+    font-size: 15px;
   }
 
   &:active {
-    opacity: 0.85;
-    transform: scale(0.98);
+    opacity: 0.6;
   }
-}
-
-// Legacy Ionic menu templates (keep for platform tweaks)
-ion-menu ion-content {
-  --background: var(--ion-item-background, var(--ion-background-color, #fff));
-}
-
-ion-menu.md ion-content {
-  --padding-start: 0;
-  --padding-end: 0;
-  --padding-top: 0;
-  --padding-bottom: 0;
-}
-
-ion-menu.md ion-list {
-  padding: 0;
-}
-
-ion-menu.md ion-item {
-  --padding-start: 10px;
-  --padding-end: 10px;
-}
-
-ion-menu.ios ion-content {
-  --padding-bottom: 8px;
-}
-
-ion-menu.ios ion-list {
-  padding: 0;
-}
-
-ion-menu.ios ion-item {
-  --padding-start: 12px;
-  --padding-end: 12px;
 }
 
 ion-item.selected {

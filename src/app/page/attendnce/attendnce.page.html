@@ -7,49 +7,73 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="contents">
-  <div class="div1">
-    <ion-row class="row1">
-      <ion-col>
-        <div class="row1">{{yesterday }}</div>
-        <div class="row2">{{today }}</div>
-        <div class="row1">{{tommorow}}</div>
-      </ion-col>
-      <ion-col>
-        <div class="div_round">
-          <span style="color: var(--ion-color-primary);">{{ currentTime }}</span>
-        </div>
-      </ion-col>
-    </ion-row>
-  </div>
-
-  <ion-card class="cards">
-    <div class="div2">
-      <ion-grid>
-        <ion-item (click)="openRoName()">
-          <ion-label position="floating">Select Site <ion-text color="danger">*</ion-text></ion-label>
-          <ion-input type="email" [(ngModel)]="costCenter" readonly></ion-input>
-        </ion-item>
-        <ion-row *ngIf="checkLastAttendanceStatus">
-          <ion-col class="ion-text-center">
-            <ion-button (click)="checkGPSValidation('IN')" [disabled]="attendanceStatus" color="primary">PUNCH IN</ion-button>
-          </ion-col>
-          <ion-col class="ion-text-center">
-            <ion-button (click)="checkGPSValidation('OUT')" [disabled]="!attendanceStatus" color="primary">PUNCH OUT</ion-button>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-col class="ion-text-center">
-            <ion-button (click)="attendanceHistory()" color="primary">ATTENDANCE HISTORY</ion-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-      <h5>
-        <ion-icon name="time"></ion-icon> Punch in at-- {{latitude}} - {{longitude}}
-      </h5>
+<ion-content class="att-content">
+  <!-- Analog ghadi - suiyan component ke hourAngle / minuteAngle / secondAngle se ghoomti hain -->
+  <section class="clock-section">
+    <div class="clock">
+      <div class="clock-face"></div>
+      <div class="hand hour" [style.transform]="'rotate(' + hourAngle + 'deg)'"></div>
+      <div class="hand minute" [style.transform]="'rotate(' + minuteAngle + 'deg)'"></div>
+      <div class="hand second" [style.transform]="'rotate(' + secondAngle + 'deg)'"></div>
+      <div class="pin"></div>
     </div>
-  </ion-card>
-  <section style="height:300px;width:100%; padding:5px;">
-    <div id="map" style="height:100%;width:100%"></div>
+
+    <p class="today-date">{{ todayDisplay }}</p>
+
+    <!-- Status site chunne ke baad hi pata chalta hai, tab tak wait wala chip -->
+    <div class="status-chip"
+      [class.is-in]="checkLastAttendanceStatus && attendanceStatus"
+      [class.is-out]="checkLastAttendanceStatus && !attendanceStatus"
+      [class.is-wait]="!checkLastAttendanceStatus">
+      <span class="dot"></span>
+      <span *ngIf="!checkLastAttendanceStatus">Select site to check status</span>
+      <span *ngIf="checkLastAttendanceStatus && attendanceStatus">Punched In</span>
+      <span *ngIf="checkLastAttendanceStatus && !attendanceStatus">Punched Out</span>
+    </div>
+  </section>
+
+  <section class="action-card">
+    <button class="site-field" type="button" (click)="openRoName()">
+      <span class="site-icon"><ion-icon name="business-outline"></ion-icon></span>
+      <span class="site-text">
+        <span class="site-label">Select Site <ion-text color="danger">*</ion-text></span>
+        <span class="site-value" [class.is-empty]="!costCenter?.length">
+          {{ costCenter?.length ? costCenter : 'Tap to select site' }}
+        </span>
+      </span>
+      <ion-icon class="site-chevron" name="chevron-down-outline"></ion-icon>
+    </button>
+
+    <div class="punch-row" *ngIf="checkLastAttendanceStatus">
+      <ion-button class="punch-btn punch-in" expand="block"
+        (click)="checkGPSValidation('IN')" [disabled]="attendanceStatus">
+        <ion-icon name="log-in-outline" slot="start"></ion-icon>
+        Punch In
+      </ion-button>
+      <ion-button class="punch-btn punch-out" expand="block"
+        (click)="checkGPSValidation('OUT')" [disabled]="!attendanceStatus">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon>
+        Punch Out
+      </ion-button>
+    </div>
+
+    <ion-button class="history-btn" expand="block" fill="clear" (click)="attendanceHistory()">
+      <ion-icon name="calendar-outline" slot="start"></ion-icon>
+      Attendance History
+    </ion-button>
+
+    <div class="location-row">
+      <div class="loc-icon"><ion-icon name="location-outline"></ion-icon></div>
+      <div class="loc-text">
+        <span class="loc-label">Current location</span>
+        <span class="loc-value">{{ (latitude | number:'1.4-4') || '—' }}, {{ (longitude | number:'1.4-4') || '—' }}</span>
+      </div>
+      <ion-icon class="gps-flag" [name]="gpsStatus ? 'checkmark-circle' : 'alert-circle'"
+        [class.ok]="gpsStatus"></ion-icon>
+    </div>
+  </section>
+
+  <section class="map-section">
+    <div id="map"></div>
   </section>
 </ion-content>

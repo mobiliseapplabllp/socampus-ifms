@@ -35,6 +35,11 @@ export class AttendncePage implements OnInit {
   isAndroid!: boolean;
   att_id: any;
   checkLastAttendanceStatus!: boolean;
+  // Sirf dikhane ke liye - analog ghadi aur upar ki tareekh
+  todayDisplay = moment().format('dddd, DD MMM YYYY');
+  hourAngle = 0;
+  minuteAngle = 0;
+  secondAngle = 0;
   constructor(
     private modalController: ModalController,
     private common: CommonService,
@@ -46,9 +51,7 @@ export class AttendncePage implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.clrInt = setInterval(() => {
-      this.currentTime = moment().format('HH:mm:ss');
-    }, 1050);
+    this.startClock();
     if (this.platform.is('capacitor')) {
       this.getLocation();
     } else {
@@ -57,6 +60,37 @@ export class AttendncePage implements OnInit {
   }
 
   ionViewDidEnter() { }
+
+  // Page cache me rehta hai, isliye ngOnInit dobara nahi chalta - wapas aane par
+  // ghadi yahin se phir shuru hoti hai, warna time ruka reh jata tha
+  ionViewWillEnter() {
+    this.startClock();
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.clrInt);
+  }
+
+  startClock() {
+    clearInterval(this.clrInt);
+    this.currentTime = moment().format('HH:mm:ss');
+    this.updateClock();
+    this.clrInt = setInterval(() => {
+      this.currentTime = moment().format('HH:mm:ss');
+      this.updateClock();
+    }, 1000);
+  }
+
+  /** Analog ghadi ki suiyon ke angle - sirf UI, punch ka time currentTime se hi jata hai */
+  updateClock() {
+    const now = new Date();
+    const s = now.getSeconds();
+    const m = now.getMinutes();
+    const h = now.getHours() % 12;
+    this.secondAngle = s * 6;
+    this.minuteAngle = m * 6 + s * 0.1;
+    this.hourAngle = h * 30 + m * 0.5;
+  }
 
   ionViewDidLeave() {
     clearInterval(this.clrInt);

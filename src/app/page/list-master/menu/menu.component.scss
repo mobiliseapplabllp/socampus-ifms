@@ -1,20 +1,86 @@
-// Services - do line ka horizontal scroller (Swiper ke bina)
+// Menu search - scroller ke upar, baaki cards jitni side ki jagah
+.ms-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin: 14px 17px 0;
+  padding: 0 12px;
+  border: 1px solid rgba(40, 56, 151, 0.22);
+  border-radius: 14px;
+  background: #ffffff;
+
+  &:focus-within {
+    border-color: rgba(40, 56, 151, 0.6);
+  }
+}
+
+.ms-search-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+  color: #6b7396;
+}
+
+.ms-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  // 16px se chhota ho to iOS focus par page zoom kar deta hai
+  font-size: 16px;
+  color: #1f2440;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &::placeholder {
+    color: #9aa0b8;
+  }
+
+  // Browser ka apna clear (x) chhupa do - apna button hai
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+}
+
+.ms-search-clear {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  // Tap ke liye badi jagah, icon chhota hi dikhe
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  color: #9aa0b8;
+}
+
+.ms-empty {
+  margin: 14px 17px 0;
+  padding: 22px 12px;
+  border: 1px dashed rgba(40, 56, 151, 0.22);
+  border-radius: 18px;
+  font-size: 13px;
+  text-align: center;
+  color: #6b7396;
+  overflow-wrap: anywhere;
+}
+
+// Services - page wala horizontal scroller (Swiper ke bina). Har page poori
+// chaudai ka hai aur usme 3 line, isliye kinare par aadha tile nahi dikhta
 .ms-scroller {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(2, auto);
-  // Ek screen me ~3.2 tile - width viewport se nikalti hai, taaki chhote aur bade
-  // dono phone par utne hi tile dikhein
-  grid-auto-columns: calc((100vw - 24px) / 3.2 - 10px);
-  gap: 10px;
-  // Side ki jagah baaki cards jitni - pehle tile kinare se chipka tha.
+  display: flex;
   // Heading hat gayi hai isliye upar ki jagah yahin se aati hai
   margin-top: 14px;
-  padding: 2px 17px 0;
-  scroll-padding-left: 17px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
 
   // Patti chhupi rahe - neeche ke section se takraati thi
@@ -22,6 +88,56 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.ms-page {
+  flex: 0 0 100%;
+  display: grid;
+  // Column ki ginti component deta hai (screen ki chaudai se) - phone par 3
+  grid-template-columns: repeat(var(--ms-cols, 3), minmax(0, 1fr));
+  align-content: start;
+  gap: 10px;
+  // Side ki jagah baaki cards jitni. Neeche ki jagah tile ki shadow ke liye
+  padding: 2px 17px 8px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+// Page ke dots - upar dashboard wale dots jaise
+.ms-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.ms-dot {
+  // Tap ki jagah badi, dikhne wala dot chhota (::before)
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(40, 56, 151, 0.25);
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+
+  &.is-active::before {
+    width: 18px;
+    background: var(--ion-color-primary);
   }
 }
 
@@ -38,7 +154,6 @@
   border-radius: 18px;
   background: #ffffff;
   box-shadow: 0 2px 8px -4px rgba(31, 36, 64, 0.16);
-  scroll-snap-align: start;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 
   &:active {

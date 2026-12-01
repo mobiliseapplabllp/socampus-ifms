@@ -305,9 +305,12 @@ ion-slides {
   padding: 0 16px;
   border: none;
   border-radius: 28px;
-  background: var(--ion-color-primary);
-  color: var(--ion-color-primary-contrast);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  // Amber - primary neela ticket cards me ghul jata tha. Ye wahi peela hai jo
+  // dashboard card ke "In Progress" me hai, isliye theme se alag nahi lagta.
+  // Text / icon primary neele me, aur safed ring taaki neele card par bhi kate
+  background: #ffc53d;
+  color: var(--ion-color-primary-shade);
+  box-shadow: 0 0 0 2px #ffffff, 0 8px 18px -4px rgba(40, 56, 151, 0.45);
   overflow: visible;
   isolation: isolate; // pulse (z-index -1) button ke andar hi rahe, page ke peeche na chala jaye
   animation: raise-fab-bounce 8s ease-in-out infinite;
@@ -339,7 +342,7 @@ ion-slides {
   position: absolute;
   inset: 0;
   border-radius: 28px;
-  background: var(--ion-color-primary);
+  background: #ffc53d;
   z-index: -1;
   animation: raise-fab-pulse 8s ease-out infinite;
 }
