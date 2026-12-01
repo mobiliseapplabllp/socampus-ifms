@@ -77,12 +77,49 @@ export class SpaceMgtPage implements OnInit {
   ) { }
 
   ngOnInit() {
-    const user = localStorage.getItem('fmsUser');
-    if (user) {
-      this.userData = JSON.parse(user);
-    }
-    this.tenant_id = this.userData.tenant_id;
-    this.getOrganisations();
+    this.fmsLogin();
+  }
+
+  // ---------------- STEP 0 : FMS SSO (page khulte hi) ----------------
+  // initiate (IFMS) -> handoff token -> validate (FMS) -> token2 + fmsUser -> organisations
+
+  fmsLogin() {
+    this.common.presentLoading().then(() => {
+      this.httpSpace.ssoInitiate().subscribe({
+        next: (data: any) => {
+          if (data?.status && data?.token) {
+            this.fmsValidate(data.token);
+          } else {
+            this.fmsFail(data?.msg);
+          }
+        },
+        error: () => this.fmsFail()
+      });
+    });
+  }
+
+  fmsValidate(ssoToken: string) {
+    this.httpSpace.ssoValidate(ssoToken).subscribe({
+      next: (data: any) => {
+        const row = data?.data || data;
+        if (row?.token) {
+          this.common.dismissloading();
+          localStorage.setItem('token2', row.token);
+          localStorage.setItem('fmsUser', JSON.stringify(row.user || {}));
+          this.userData = row.user || {};
+          this.tenant_id = this.userData.tenant_id;
+          this.getOrganisations();
+        } else {
+          this.fmsFail(data?.msg);
+        }
+      },
+      error: () => this.fmsFail()
+    });
+  }
+
+  fmsFail(msg?: string) {
+    this.common.dismissloading();
+    this.common.presentToast(msg || 'FMS login failed', 'danger');
   }
 
   // ---------------- STEP 1 : Organisation list ----------------
