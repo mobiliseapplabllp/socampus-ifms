@@ -1,0 +1,439 @@
+// Space Management (space-mgt.page.scss) ka base design — picker, section-card, footer.
+// Sirf isi page ke liye, taaki baaki app par asar na pade.
+:host,
+ion-modal {
+  --app-surface: linear-gradient(to left, #dcdff1 0%, #edeef7 45%, #ffffff 100%);
+  --app-violet: #4f6bff;   --app-violet-rgb: 79,107,255;
+  --app-teal:   #10b981;   --app-teal-rgb: 16,185,129;
+  --app-amber:  #f59e0b;   --app-amber-rgb: 245,158,11;
+}
+
+ion-content.surface-content {
+  --background: var(--app-surface);
+}
+
+// ================= Picker modal (embassy global.scss) =================
+.picker-header {
+  // The same --app-surface wash the pages use, painted once on the header so
+  // the title row and the search row share one continuous surface. Painting
+  // them separately left the two out of step and produced a washed-out band
+  // behind the searchbar.
+  background: var(--app-surface);
+
+  // Material draws the header shadow with a ::after pseudo-element; it would cut
+  // a line straight across the modal.
+  box-shadow: none;
+  margin-bottom: -1px;
+
+  &::after {
+    display: none;
+  }
+
+  ion-toolbar.picker-toolbar {
+    --background: transparent;
+    --color: #0f172a;
+    --border-width: 0;
+    --min-height: 56px;
+    --padding-start: 16px;
+    --padding-end: 8px;
+  }
+
+  .picker-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 4px 0;
+
+    ion-icon { font-size: 20px; color: var(--ion-color-primary); }
+  }
+
+  .close-btn {
+    --color: var(--ion-color-primary);
+    --background: rgba(var(--ion-color-primary-rgb), 0.08);
+    --border-radius: 50%;
+    --padding-start: 0;
+    --padding-end: 0;
+    width: 36px;
+    height: 36px;
+
+    ion-icon { font-size: 18px; }
+  }
+
+  // Transparent — the header's gradient shows through, so there is no seam.
+  .search-wrap {
+    background: transparent;
+    padding: 0 12px 14px;
+  }
+
+  .picker-search {
+    --background: #ffffff;
+    --border-radius: 14px;
+    // A white field on a light surface needs an edge, not just a shadow — the
+    // first stop is a 1px ring, the second the lift.
+    --box-shadow: 0 0 0 1px #e2e6f3, 0 4px 12px -6px rgba(15, 23, 42, 0.18);
+    --color: #0f172a;
+    --placeholder-color: #64748b;
+    --icon-color: var(--ion-color-primary);
+    padding: 0;
+    min-height: 44px;
+  }
+}
+
+ion-content.picker-content {
+  --background: var(--app-surface);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 8px;
+  --padding-bottom: 16px;
+}
+
+// Offline pickers read from Dexie, so an empty list usually means the master
+// data has never been synced — say that rather than showing a blank sheet.
+.picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
+  text-align: center;
+
+  ion-icon { font-size: 48px; margin-bottom: 12px; color: #cbd5e1; }
+  p { margin: 0; font-size: 14.5px; font-weight: 600; color: #64748b; }
+  span { margin-top: 4px; font-size: 12px; color: #94a3b8; }
+}
+
+.picker-item {
+  --background: #ffffff;
+  --background-activated: rgba(var(--ion-color-primary-rgb), 0.06);
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.05);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --inner-padding-end: 8px;
+  --min-height: 58px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  // Firmer than a hairline — the rows sit on a tinted surface now, not white.
+  border: 1px solid #e2e6f3;
+  box-shadow: 0 2px 6px -3px rgba(15, 23, 42, 0.06);
+
+  .picker-icon-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+
+    ion-icon {
+      font-size: 18px;
+      color: var(--ion-color-primary);
+    }
+  }
+
+  ion-label {
+    font-weight: 600;
+    font-size: 14px;
+    color: #0f172a;
+    white-space: normal;
+  }
+
+  .picker-arrow {
+    font-size: 16px;
+    color: #cbd5e1;
+  }
+
+  &:active { transform: scale(0.99); }
+}
+
+// ================= Section card / info grid / footer (embassy global.scss) =================
+.section-card {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  border-radius: 18px;
+  margin: 14px 12px;
+  padding: 0;
+  border: 1px solid #e2e6f3;
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 12px;
+
+    .section-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      ion-icon { font-size: 20px; }
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  &.theme-indigo .section-icon { background: rgba(var(--ion-color-primary-rgb), 0.12); ion-icon { color: var(--ion-color-primary); } }
+  &.theme-violet .section-icon { background: rgba(var(--app-violet-rgb), 0.12);        ion-icon { color: var(--app-violet); } }
+  &.theme-teal   .section-icon { background: rgba(var(--app-teal-rgb), 0.12);          ion-icon { color: var(--app-teal); } }
+  &.theme-amber  .section-icon { background: rgba(var(--app-amber-rgb), 0.14);         ion-icon { color: var(--app-amber); } }
+
+  ion-card-content {
+    padding: 0 10px 14px !important;
+  }
+
+  ion-card-content ion-row {
+    --ion-grid-column-padding: 4px;
+    ion-col { padding: 4px !important; }
+  }
+
+  ion-card-content section.inputbox {
+    margin-bottom: 4px;
+  }
+}
+
+// Compact label/value rows inside themed cards
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 12px;
+  padding: 10px 14px 12px;
+
+  .info-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    // Long free-text values (remarks, descriptions) read badly in a half column.
+    &.span-2 { grid-column: 1 / -1; }
+  }
+
+  .info-k {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  .info-v {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    word-break: break-word;
+  }
+}
+
+// Reusable footer + gradient submit button (forms across the app)
+.app-footer ion-toolbar {
+  --background: #ffffff;
+  --border-color: #eef0f6;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--app-violet) 100%);
+  --background-activated: linear-gradient(135deg, var(--ion-color-primary-shade) 0%, var(--app-violet) 100%);
+  --border-radius: 12px;
+  --box-shadow: 0 8px 18px -6px rgba(var(--ion-color-primary-rgb), 0.4);
+  text-transform: none;
+  font-weight: 600;
+}
+
+
+// ================= Facility list =================
+.fb-caret { font-size: 16px; color: #94a3b8; }
+.fb-arrow { font-size: 16px; color: #cbd5e1; flex-shrink: 0; }
+
+.fb-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app-teal);
+  background: rgba(var(--app-teal-rgb), 0.12);
+}
+
+.fb-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+
+  ion-spinner { width: 20px; height: 20px; }
+}
+
+
+// ================= Parking =================
+.pk-full { padding: 80px 0; }
+.pk-retry { margin-top: 16px; }
+.pk-sub { font-size: 12px; color: #64748b; font-weight: 500; }
+.pk-hero ion-card-content { padding: 0 14px 14px !important; }
+
+.pk-seg { margin: 4px 12px 8px; width: auto; }
+
+.pk-card {
+  background: #fff;
+  border: 1px solid #e2e6f3;
+  border-radius: 16px;
+  margin: 10px 12px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.12);
+
+  .pk-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pk-code { font-size: 15px; font-weight: 800; letter-spacing: 0.06em; color: #0f172a; }
+  .pk-place { margin-top: 6px; font-size: 13px; font-weight: 600; color: #334155; }
+  .pk-meta {
+    display: flex; flex-direction: column; gap: 3px; margin-top: 6px;
+    font-size: 12px; color: #64748b;
+    ion-icon { vertical-align: -2px; margin-right: 2px; }
+  }
+  &:active { transform: scale(0.99); }
+}
+
+.pk-badge {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  &.pk-blue  { color: #2563eb; background: rgba(37, 99, 235, 0.1); }
+  &.pk-green { color: #059669; background: rgba(5, 150, 105, 0.12); }
+  &.pk-amber { color: #b45309; background: rgba(245, 158, 11, 0.16); }
+  &.pk-red   { color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+  &.pk-grey  { color: #475569; background: #eef0f6; }
+}
+
+.pk-qr {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 20px 16px 8px; text-align: center;
+  img { width: 220px; height: 220px; border-radius: 12px; background: #fff; padding: 6px; border: 1px solid #e2e6f3; }
+  .pk-qr-code { font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: #0f172a; }
+  p { margin: 0; font-size: 12px; color: #64748b; }
+}
+
+.pk-banner {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 12px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12); color: #92400e; font-size: 12.5px; font-weight: 600;
+  ion-icon { font-size: 18px; flex-shrink: 0; }
+}
+
+.pk-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
+.pk-chip {
+  display: flex; flex-direction: column;
+  padding: 8px 12px; border-radius: 12px;
+  border: 1.5px solid #e2e6f3; background: #f8fafc;
+  b { font-size: 13px; color: #0f172a; }
+  small { font-size: 11px; color: #64748b; }
+  &.on { border-color: var(--ion-color-primary); background: rgba(var(--ion-color-primary-rgb), 0.08); }
+}
+.pk-empty-inline { display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 13px; color: #64748b; }
+
+.pk-err { margin: 4px 4px 0; font-size: 12px; font-weight: 600; color: #dc2626; }
+.pk-hint { margin: 6px 4px; font-size: 12px; color: #64748b; }
+
+.pk-hold {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 700;
+  color: #059669; background: rgba(5, 150, 105, 0.12);
+  &.low { color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+}
+
+.pk-row {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; padding: 0 4px;
+  .pk-row-label { width: 18px; flex-shrink: 0; padding-top: 12px; font-size: 12px; font-weight: 700; color: #94a3b8; }
+}
+.pk-slots { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.pk-slot {
+  position: relative;
+  width: 54px; height: 44px; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 1.5px solid transparent;
+  b { font-size: 12px; }
+  small { font-size: 9px; font-weight: 700; }
+  ion-icon { position: absolute; top: -6px; right: -6px; font-size: 16px; color: var(--ion-color-primary); background: #fff; border-radius: 50%; }
+}
+.slot-free  { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.5); color: #047857; }
+.slot-on    { background: rgba(var(--ion-color-primary-rgb), 0.14); border-color: var(--ion-color-primary); color: var(--ion-color-primary); }
+.slot-off   { background: #e5e7eb; color: #9ca3af; }
+.slot-other { background: #f8fafc; border-color: #eef0f6; color: #cbd5e1; }
+
+.pk-legend {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0 4px;
+  .lg { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
+}
+
+.pk-vehicle {
+  display: flex; align-items: center; gap: 10px;
+  margin: 8px 12px; padding: 8px 6px 8px 14px;
+  background: #fff; border: 1px solid #e2e6f3; border-radius: 14px;
+  .pk-star { font-size: 22px; color: #f59e0b; }
+  .pk-vehicle-info { flex: 1; display: flex; flex-direction: column; b { font-size: 14px; } small { font-size: 12px; color: #64748b; } }
+}
+
+// ================= Staff (parking-staff component) =================
+.pk-mt { margin-top: 8px; }
+
+// Filters — halke grey pills
+.pk-filters {
+  padding: 0 8px 4px;
+  ion-searchbar { --border-radius: 12px; --background: #fff; padding: 4px; }
+}
+.pk-filter-row { display: flex; gap: 8px; }
+.pk-filter {
+  flex: 1;
+  min-width: 0;
+  margin: 4px 4px 0;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #e2e6f3;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+// filter ka button (tap -> search picker)
+.pk-filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ion-icon { flex-shrink: 0; color: #94a3b8; }
+}
+
+// Card details + action buttons
+.pk-sub-line { margin: 2px 0 0 20px; font-size: 12.5px; color: #64748b; }
+.pk-grid { padding: 10px 0 0; margin-top: 10px; border-top: 1px dashed #e2e6f3; }
+.pk-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  ion-button { flex: 1; margin: 0; --border-radius: 10px; text-transform: none; font-weight: 600; font-size: 13px; height: 36px; }
+}

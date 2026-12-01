@@ -47,6 +47,8 @@ export const environment = {
   source: 'Mobile',
   LARAVEL_KEY: '8+Fjns9RCg2HJfhHCirTe6FE3NCHSq+W3014tuKBZH4=',
   aiStudioUrl: 'https://apisuite-aistudio.onmobilise.com/v1/',
+  // Parking Management (PMS) - sso/initiate ke baad saari parking APIs yahan (pms_token)
+  pmsUrl: 'https://pmsdev.onmobilise.com/api',
   // VMS (Atithi) - visitor management APIs
   vmsUrl: 'https://atithidev.onmobilise.com/api',
   vmsPortalUrl: 'https://atithi.onmobilise.com',

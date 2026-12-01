@@ -178,10 +178,10 @@
         <div class="im-grid-2">
           <div class="im-field">
             <div class="im-label">Site <span class="req">*</span></div>
-            <ion-item lines="none" class="sel-item">
-              <ion-select interface="action-sheet" mode="ios" [(ngModel)]="form.siteId" (ionChange)="onSiteChange()" placeholder="Select site">
-                <ion-select-option *ngFor="let o of siteOptions" [value]="o.id">{{ o.name }}</ion-select-option>
-              </ion-select>
+            <!-- Site: modal picker (search ke saath) -->
+            <ion-item lines="none" class="sel-item" button detail="false" (click)="openSitePicker()">
+              <ion-label [color]="form.siteId ? '' : 'medium'">{{ siteName || 'Select site' }}</ion-label>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
             </ion-item>
           </div>
           <div class="im-field">
@@ -616,5 +616,34 @@
         <button class="im-btn ghost" (click)="closeGroupInvite()">Cancel</button>
       </div>
     </div>
+  </ng-template>
+</ion-modal>
+
+<!-- ===== VMS: Site picker (search ke saath) ===== -->
+<ion-modal [isOpen]="isSitePicker" (willDismiss)="isSitePicker = false">
+  <ng-template>
+    <ion-header>
+      <ion-toolbar color="primary">
+        <ion-title>Select Site ({{ siteOptions.length }})</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="isSitePicker = false"><ion-icon slot="icon-only" name="close"></ion-icon></ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+      <ion-toolbar>
+        <ion-searchbar mode="ios" [(ngModel)]="siteSearch" placeholder="Search site..."></ion-searchbar>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-list lines="full">
+        <ion-item *ngFor="let o of siteList" button detail="false" (click)="selectSite(o)">
+          <ion-icon name="business-outline" slot="start" color="primary"></ion-icon>
+          <ion-label>{{ o.name }}</ion-label>
+          <ion-icon *ngIf="o.id == form.siteId" name="checkmark-circle" slot="end" color="primary"></ion-icon>
+        </ion-item>
+      </ion-list>
+      <div class="ion-text-center ion-padding" *ngIf="siteList.length === 0">
+        <ion-text color="medium">No Record Found</ion-text>
+      </div>
+    </ion-content>
   </ng-template>
 </ion-modal>

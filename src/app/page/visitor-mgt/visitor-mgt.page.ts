@@ -206,6 +206,32 @@ export class VisitorMgtPage implements OnInit {
     this.hostOptions = list.map((u: any) => ({ id: u.id, name: u.name, email: u.email }));
   }
 
+  // ---- Site picker (modal + search) ----
+  isSitePicker = false;
+  siteSearch = '';
+
+  get siteName(): string {
+    const s = this.siteOptions.find(o => o.id == this.form.siteId);
+    return s ? s.name : '';
+  }
+
+  get siteList() {
+    const q = (this.siteSearch || '').trim().toLowerCase();
+    return q ? this.siteOptions.filter(o => (o.name || '').toLowerCase().includes(q)) : this.siteOptions;
+  }
+
+  openSitePicker() {
+    this.siteSearch = '';
+    this.isSitePicker = true;
+  }
+
+  selectSite(o: any) {
+    this.isSitePicker = false;
+    if (o.id == this.form.siteId) { return; }   // same site -> kuch reset nahi
+    this.form.siteId = o.id;
+    this.onSiteChange();
+  }
+
   onSiteChange() {
     // selected host/location no longer valid for a new site
     this.form.hostId = '';

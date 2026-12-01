@@ -1,0 +1,243 @@
+<ion-segment class="pk-seg" mode="ios" [ngModel]="tab" (ngModelChange)="changeTab($event)">
+  <ion-segment-button value="list">
+    <ion-label>All Bookings ({{total}})</ion-label>
+  </ion-segment-button>
+  <ion-segment-button value="new" *ngIf="canEdit">
+    <ion-label>New Booking</ion-label>
+  </ion-segment-button>
+</ion-segment>
+
+<!-- ======================= All Bookings ======================= -->
+<ng-container *ngIf="tab === 'list'">
+
+  <!-- Search + filters -->
+  <div class="pk-filters">
+    <ion-searchbar mode="ios" [(ngModel)]="search" placeholder="Code or vehicle..."></ion-searchbar>
+    <div class="pk-filter-row">
+      <div class="pk-filter pk-filter-btn" (click)="pickStatus()">
+        <span>{{statusName}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+      </div>
+      <div class="pk-filter pk-filter-btn" (click)="pickFilterSite()">
+        <span>{{nameOf(siteArr, fSite) || 'All sites'}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+      </div>
+    </div>
+    <div *ngIf="fSite" class="pk-filter pk-filter-btn" (click)="pickFilterZone()">
+      <span>{{nameOf(fZoneArr, fZone) || 'All zones'}}</span><ion-icon name="chevron-down-outline"></ion-icon>
+    </div>
+  </div>
+
+  <div class="fb-loading" *ngIf="isLoading && !bookingArr.length">
+    <ion-spinner name="lines-sharp"></ion-spinner>
+    <span>Loading bookings...</span>
+  </div>
+
+  <div class="pk-card" *ngFor="let b of listArr">
+    <!-- Code + status -->
+    <div class="pk-card-top">
+      <div class="pk-code">{{b.booking_code}}</div>
+      <span class="pk-badge" [ngClass]="'pk-' + statusColor(b.status)">{{statusLabel(b.status)}}</span>
+    </div>
+
+    <!-- Location -->
+    <div class="pk-place">
+      <ion-icon name="location-outline" color="primary"></ion-icon> {{b.site_name || '-'}}
+    </div>
+    <div class="pk-sub-line">{{b.zone_name || '-'}} · Slot <b>{{b.space_label || '-'}}</b></div>
+
+    <!-- Details -->
+    <div class="info-grid pk-grid">
+      <div class="info-cell">
+        <span class="info-k">Vehicle</span>
+        <span class="info-v">{{b.vehicle_registration || '-'}}</span>
+      </div>
+      <div class="info-cell">
+        <span class="info-k">Type</span>
+        <span class="info-v">{{vehicleLabel(b.vehicle_class)}}</span>
+      </div>
+      <div class="info-cell">
+        <span class="info-k">From</span>
+        <span class="info-v">{{b.valid_from | date:'d MMM, HH:mm'}}</span>
+      </div>
+      <div class="info-cell">
+        <span class="info-k">To</span>
+        <span class="info-v">{{b.valid_to | date:'d MMM, HH:mm'}}</span>
+      </div>
+      <div class="info-cell">
+        <span class="info-k">Duration</span>
+        <span class="info-v" [class.pk-err]="periodText(b) === 'Invalid range'">{{periodText(b)}}</span>
+      </div>
+      <div class="info-cell">
+        <span class="info-k">Booked by</span>
+        <span class="info-v">{{b.portal_user_name || 'Walk-in'}}</span>
+      </div>
+      <div class="info-cell" *ngIf="b.checked_in_at">
+        <span class="info-k">Checked in</span>
+        <span class="info-v">{{b.checked_in_at | date:'d MMM, HH:mm'}}</span>
+      </div>
+      <div class="info-cell" *ngIf="b.checked_out_at">
+        <span class="info-k">Checked out</span>
+        <span class="info-v">{{b.checked_out_at | date:'d MMM, HH:mm'}}</span>
+      </div>
+    </div>
+
+    <!-- Actions (viewer ko nahi) -->
+    <div class="pk-actions" *ngIf="canEdit && b.status !== 'checked_out'">
+      <ion-button mode="ios" expand="block" color="success" *ngIf="b.status === 'scheduled'" (click)="changeStatus(b, 'checked_in', 'Check in')">
+        <ion-icon name="log-in-outline" slot="start"></ion-icon> Check in
+      </ion-button>
+      <ion-button mode="ios" expand="block" color="primary" *ngIf="b.status === 'checked_in'" (click)="changeStatus(b, 'checked_out', 'Check out')">
+        <ion-icon name="log-out-outline" slot="start"></ion-icon> Check out
+      </ion-button>
+      <ion-button mode="ios" expand="block" fill="outline" color="danger" *ngIf="b.status === 'scheduled' || b.status === 'checked_in'" (click)="changeStatus(b, 'cancelled', 'Cancel')">
+        <ion-icon name="close-circle-outline" slot="start"></ion-icon> Cancel
+      </ion-button>
+      <ion-button mode="ios" expand="block" fill="outline" color="primary" *ngIf="b.status === 'cancelled'" (click)="changeStatus(b, 'scheduled', 'Re-activate')">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon> Re-activate
+      </ion-button>
+      <ion-button mode="ios" expand="block" fill="outline" color="danger" *ngIf="canDelete && b.status === 'cancelled'" (click)="deleteBooking(b)">
+        <ion-icon name="trash-outline" slot="start"></ion-icon> Delete
+      </ion-button>
+    </div>
+  </div>
+
+  <div class="picker-empty" *ngIf="!isLoading && listArr.length === 0">
+    <ion-icon name="car-outline"></ion-icon>
+    <p>No bookings found</p>
+  </div>
+
+  <ion-infinite-scroll [disabled]="!hasMore" (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ng-container>
+
+<!-- ======================= New Booking ======================= -->
+<ng-container *ngIf="tab === 'new'">
+
+  <ion-card class="section-card theme-violet">
+    <div class="section-header">
+      <div class="section-icon"><ion-icon name="business-outline"></ion-icon></div>
+      <h3>Where & When <span class="fb-count" *ngIf="duration">{{duration}}</span></h3>
+    </div>
+    <ion-card-content>
+      <!-- Site: search wala picker (neeche modal) -->
+      <section class="inputbox" (click)="pickSite()">
+        <ion-text color="primary">Site <ion-text color="danger">*</ion-text></ion-text>
+        <ion-item lines="none">
+          <ion-input type="text" [value]="nameOf(siteArr, site_id)" placeholder="Select site" readonly></ion-input>
+          <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+        </ion-item>
+      </section>
+
+      <section class="inputbox" (click)="pickZone()">
+        <ion-text color="primary">Zone <ion-text color="danger">*</ion-text></ion-text>
+        <ion-item lines="none">
+          <ion-input type="text" [value]="nameOf(zoneArr, zone_id)" [placeholder]="site_id ? 'Select zone' : 'Select site first'" readonly></ion-input>
+          <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+        </ion-item>
+      </section>
+
+      <section class="inputbox">
+        <ion-text color="primary">Valid From <ion-text color="danger">*</ion-text></ion-text>
+        <ion-item lines="none" id="pks-valid-from">
+          <ion-input type="text" [value]="validFrom | date:'dd MMM yyyy, hh:mm a'" placeholder="Select date & time" readonly></ion-input>
+          <ion-icon name="calendar-outline" slot="end" color="primary"></ion-icon>
+        </ion-item>
+        <ion-popover trigger="pks-valid-from" mode="md">
+          <ng-template>
+            <ion-datetime presentation="date-time" size="cover" [ngModel]="validFrom" (ngModelChange)="validFrom = $event; getSlots()" [showDefaultButtons]="true"></ion-datetime>
+          </ng-template>
+        </ion-popover>
+      </section>
+      <section class="inputbox">
+        <ion-text color="primary">Valid To <ion-text color="danger">*</ion-text></ion-text>
+        <ion-item lines="none" id="pks-valid-to">
+          <ion-input type="text" [value]="validTo | date:'dd MMM yyyy, hh:mm a'" placeholder="Select date & time" readonly></ion-input>
+          <ion-icon name="calendar-outline" slot="end" color="primary"></ion-icon>
+        </ion-item>
+        <ion-popover trigger="pks-valid-to" mode="md">
+          <ng-template>
+            <ion-datetime presentation="date-time" size="cover" [ngModel]="validTo" (ngModelChange)="validTo = $event; getSlots()" [showDefaultButtons]="true"></ion-datetime>
+          </ng-template>
+        </ion-popover>
+      </section>
+      <p class="pk-err" *ngIf="timeError">{{timeError}}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card theme-amber">
+    <div class="section-header">
+      <div class="section-icon"><ion-icon name="car-outline"></ion-icon></div>
+      <h3>Vehicle</h3>
+    </div>
+    <ion-card-content>
+      <ion-text color="primary">Vehicle Type <ion-text color="danger">*</ion-text></ion-text>
+      <div class="pk-chips pk-mt">
+        <span class="pk-chip" *ngFor="let t of vehicleTypes" [class.on]="vehicleClass === t.value" (click)="selectClass(t.value)">
+          <b>{{t.label}}</b>
+          <small>{{countOf(t.value)}} free</small>
+        </span>
+      </div>
+
+      <section class="inputbox pk-mt">
+        <ion-text color="primary">Vehicle Registration <ion-text color="danger">*</ion-text></ion-text>
+        <ion-item lines="none">
+          <ion-input type="text" [(ngModel)]="vehicleNo" placeholder="e.g. MH12AB1234" maxlength="64"></ion-input>
+        </ion-item>
+      </section>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="section-card theme-teal">
+    <div class="section-header">
+      <div class="section-icon"><ion-icon name="grid-outline"></ion-icon></div>
+      <h3>Zone Slot Map</h3>
+      <span class="pk-hold" *ngIf="selectedSlot" [class.low]="holdSeconds < 60">
+        <ion-icon name="hourglass-outline"></ion-icon> {{holdText}}
+      </span>
+    </div>
+    <ion-card-content>
+      <p class="pk-hint" *ngIf="!zone_id">No zone selected</p>
+
+      <div class="fb-loading" *ngIf="isSlotLoading">
+        <ion-spinner name="lines-sharp"></ion-spinner>
+        <span>Loading slots...</span>
+      </div>
+
+      <ng-container *ngIf="zone_id && !isSlotLoading">
+        <div class="pk-row" *ngFor="let r of slotRows">
+          <span class="pk-row-label">{{r.label}}</span>
+          <div class="pk-slots">
+            <div class="pk-slot" *ngFor="let s of r.slots" [ngClass]="slotClass(s)" (click)="pickSlot(s)">
+              <b>{{s.label}}</b>
+              <small *ngIf="s.tier === 'vip'">VIP</small>
+              <ion-icon *ngIf="selectedSlot?.id === s.id" name="checkmark-circle"></ion-icon>
+            </div>
+          </div>
+        </div>
+
+        <p class="pk-hint" *ngIf="!slotArr.length && !timeError">No slots in this zone</p>
+
+        <div class="pk-legend" *ngIf="slotArr.length">
+          <span class="lg slot-free">Available</span>
+          <span class="lg slot-on">Selected</span>
+          <span class="lg slot-off">Booked / Held</span>
+          <span class="lg slot-other">Other vehicle type</span>
+        </div>
+      </ng-container>
+
+      <p class="pk-hint">{{selectedSlot ? 'Selected slot: ' + selectedSlot.label : 'No slot selected'}}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-row class="pk-mt">
+    <ion-col size="5">
+      <ion-button expand="block" shape="round" fill="outline" color="medium" (click)="newBooking()">Reset</ion-button>
+    </ion-col>
+    <ion-col size="7">
+      <ion-button expand="block" shape="round" class="submit-btn" [disabled]="!selectedSlot || isSaving" (click)="createBooking()">Create Booking</ion-button>
+    </ion-col>
+  </ion-row>
+</ng-container>
+
+<!-- Sab selects ka search picker -->
+<app-pk-picker></app-pk-picker>

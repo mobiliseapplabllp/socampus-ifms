@@ -4,9 +4,386 @@
       <ion-back-button></ion-back-button>
     </ion-buttons>
     <ion-title>Parking Management</ion-title>
+    <ion-buttons slot="end" *ngIf="surface === 'portal'">
+      <ion-button (click)="isVehicleOpen = true">
+        <ion-icon slot="icon-only" name="car-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="surface-content">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
+  <!-- ===== SSO ===== -->
+  <div class="fb-loading pk-full" *ngIf="isSigningIn">
+    <ion-spinner name="lines-sharp"></ion-spinner>
+    <span>Signing you in...</span>
+  </div>
+
+  <div class="picker-empty" *ngIf="!isSigningIn && signInError">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    <p>Couldn't connect to Parking</p>
+    <span>{{signInError}}</span>
+    <ion-button class="submit-btn pk-retry" (click)="signIn()">Retry</ion-button>
+  </div>
+
+  <!-- Staff user (admin surface) — web ka "Parking Bookings" screen -->
+  <app-parking-staff *ngIf="!isSigningIn && !signInError && surface === 'admin'" [user]="user"></app-parking-staff>
+
+  <!-- ===== Home (employee) ===== -->
+  <ng-container *ngIf="!isSigningIn && surface === 'portal'">
+
+    <ion-card class="section-card theme-violet pk-hero">
+      <div class="section-header">
+        <div class="section-icon"><ion-icon name="car-sport-outline"></ion-icon></div>
+        <div>
+          <h3>Hi {{user.name || 'there'}}</h3>
+          <span class="pk-sub">Pre-book your parking slot</span>
+        </div>
+      </div>
+      <ion-card-content>
+        <ion-button expand="block" class="submit-btn" (click)="openBook()">
+          <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+          Book Parking
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-segment class="pk-seg" mode="ios" [(ngModel)]="segment">
+      <ion-segment-button value="upcoming">
+        <ion-label>Upcoming ({{upcomingArr.length}})</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="past">
+        <ion-label>Past ({{pastArr.length}})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <div class="fb-loading" *ngIf="isBookingLoading && !bookingArr.length">
+      <ion-spinner name="lines-sharp"></ion-spinner>
+      <span>Loading bookings...</span>
+    </div>
+
+    <div class="pk-card" *ngFor="let b of (segment === 'upcoming' ? upcomingArr : pastArr)" (click)="openDetail(b)">
+      <div class="pk-card-top">
+        <div class="pk-code">{{b.booking_code}}</div>
+        <span class="pk-badge" [ngClass]="'pk-' + badge(b).color">{{badge(b).label}}</span>
+      </div>
+      <div class="pk-place">{{b.site_name || '-'}} · {{b.zone_name || '-'}} · Slot {{b.space_label || '-'}}</div>
+      <div class="pk-meta">
+        <span><ion-icon name="car-outline"></ion-icon> {{b.vehicle_registration || '-'}}</span>
+        <span><ion-icon name="time-outline"></ion-icon> {{b.valid_from | date:'d MMM, h:mm a'}} → {{b.valid_to | date:'d MMM, h:mm a'}}</span>
+      </div>
+    </div>
+
+    <div class="picker-empty" *ngIf="!isBookingLoading && (segment === 'upcoming' ? upcomingArr : pastArr).length === 0">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <p>{{segment === 'upcoming' ? 'No upcoming bookings yet' : 'No past bookings'}}</p>
+      <span *ngIf="segment === 'upcoming'">Tap "Book Parking" to book your slot</span>
+    </div>
+  </ng-container>
 </ion-content>
+
+<!-- ===== Booking detail + QR ===== -->
+<ion-modal [isOpen]="isDetailOpen" (willDismiss)="isDetailOpen = false">
+  <ng-template>
+    <ion-header class="picker-header">
+      <ion-toolbar class="picker-toolbar">
+        <div class="picker-title">
+          <ion-icon name="qr-code-outline"></ion-icon>
+          <span>Booking</span>
+        </div>
+        <ion-buttons slot="end">
+          <ion-button class="close-btn" (click)="isDetailOpen = false">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="picker-content">
+      <div class="pk-qr">
+        <img *ngIf="qrSrc" [src]="qrSrc" alt="Booking QR">
+        <div class="pk-qr-code">{{booking.booking_code}}</div>
+        <span class="pk-badge" [ngClass]="'pk-' + badge(booking).color">{{badge(booking).label}}</span>
+        <p *ngIf="qrSrc">Show this QR at the gate or kiosk</p>
+      </div>
+
+      <div class="pk-banner" *ngIf="badge(booking).label === 'Expired' || badge(booking).label === 'Overstay'">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{badge(booking).label === 'Overstay' ? 'The booking time has ended but the vehicle is still parked.' : 'This booking has expired.'}}</span>
+      </div>
+
+      <ion-card class="section-card theme-teal">
+        <div class="info-grid">
+          <div class="info-cell span-2">
+            <span class="info-k">Site</span>
+            <span class="info-v">{{booking.site_name || '-'}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">Zone</span>
+            <span class="info-v">{{booking.zone_name || '-'}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">Slot</span>
+            <span class="info-v">{{booking.space_label || '-'}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">Vehicle</span>
+            <span class="info-v">{{booking.vehicle_registration || '-'}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">Type</span>
+            <span class="info-v">{{vehicleLabel(booking.vehicle_class)}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">From</span>
+            <span class="info-v">{{booking.valid_from | date:'d MMM yyyy, h:mm a'}}</span>
+          </div>
+          <div class="info-cell">
+            <span class="info-k">To</span>
+            <span class="info-v">{{booking.valid_to | date:'d MMM yyyy, h:mm a'}}</span>
+          </div>
+          <div class="info-cell" *ngIf="booking.checked_in_at">
+            <span class="info-k">Checked in</span>
+            <span class="info-v">{{booking.checked_in_at | date:'d MMM, h:mm a'}}</span>
+          </div>
+          <div class="info-cell" *ngIf="booking.checked_out_at">
+            <span class="info-k">Checked out</span>
+            <span class="info-v">{{booking.checked_out_at | date:'d MMM, h:mm a'}}</span>
+          </div>
+        </div>
+      </ion-card>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- ===== Book parking ===== -->
+<ion-modal [isOpen]="isBookOpen" (willDismiss)="closeBook()">
+  <ng-template>
+    <ion-header class="picker-header">
+      <ion-toolbar class="picker-toolbar">
+        <div class="picker-title">
+          <ion-icon name="car-sport-outline"></ion-icon>
+          <span>Book Parking</span>
+        </div>
+        <ion-buttons slot="end">
+          <ion-button class="close-btn" (click)="closeBook()">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="picker-content">
+
+      <!-- Vehicle -->
+      <ion-card class="section-card theme-amber">
+        <div class="section-header">
+          <div class="section-icon"><ion-icon name="car-outline"></ion-icon></div>
+          <h3>Vehicle</h3>
+        </div>
+        <ion-card-content>
+          <div class="pk-chips" *ngIf="vehicleArr.length">
+            <span class="pk-chip" *ngFor="let v of vehicleArr" [class.on]="vehicle?.id === v.id" (click)="selectVehicle(v)">
+              <b>{{v.vehicle_number}}</b>
+              <small>{{vehicleLabel(v.vehicle_type)}}</small>
+            </span>
+          </div>
+          <div class="pk-empty-inline" *ngIf="!vehicleArr.length">
+            No vehicle added.
+            <ion-button size="small" fill="outline" (click)="isVehicleOpen = true">Add vehicle</ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Where -->
+      <ion-card class="section-card theme-violet">
+        <div class="section-header">
+          <div class="section-icon"><ion-icon name="business-outline"></ion-icon></div>
+          <h3>Where</h3>
+        </div>
+        <ion-card-content>
+          <section class="inputbox" (click)="pickOrg()">
+            <ion-text color="primary">Organisation <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none">
+              <ion-input type="text" [value]="nameOf(orgArr, organisation_id)" placeholder="Select organisation" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+            </ion-item>
+          </section>
+
+          <section class="inputbox" *ngIf="organisation_id" (click)="pickSite()">
+            <ion-text color="primary">Site <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none">
+              <ion-input type="text" [value]="nameOf(siteArr, site_id)" placeholder="Select site" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+            </ion-item>
+          </section>
+
+          <section class="inputbox" *ngIf="site_id" (click)="pickZone()">
+            <ion-text color="primary">Zone <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none">
+              <ion-input type="text" [value]="zoneName" [placeholder]="isZoneLoading ? 'Loading...' : 'Select zone'" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+            </ion-item>
+            <p class="pk-hint" *ngIf="!isZoneLoading && !zoneArr.length">No parking zones at this site</p>
+          </section>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- When -->
+      <ion-card class="section-card theme-teal">
+        <div class="section-header">
+          <div class="section-icon"><ion-icon name="time-outline"></ion-icon></div>
+          <h3>When <span class="fb-count" *ngIf="duration">{{duration}}</span></h3>
+        </div>
+        <ion-card-content>
+          <section class="inputbox">
+            <ion-text color="primary">Valid From <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none" id="pk-valid-from">
+              <ion-input type="text" [value]="validFrom | date:'dd MMM yyyy, hh:mm a'" placeholder="Select date & time" readonly></ion-input>
+              <ion-icon name="calendar-outline" slot="end" color="primary"></ion-icon>
+            </ion-item>
+            <ion-popover trigger="pk-valid-from" mode="md">
+              <ng-template>
+                <ion-datetime presentation="date-time" size="cover" [ngModel]="validFrom" (ngModelChange)="validFrom = $event; onTimeChange()" [showDefaultButtons]="true"></ion-datetime>
+              </ng-template>
+            </ion-popover>
+          </section>
+          <section class="inputbox">
+            <ion-text color="primary">Valid To <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none" id="pk-valid-to">
+              <ion-input type="text" [value]="validTo | date:'dd MMM yyyy, hh:mm a'" placeholder="Select date & time" readonly></ion-input>
+              <ion-icon name="calendar-outline" slot="end" color="primary"></ion-icon>
+            </ion-item>
+            <ion-popover trigger="pk-valid-to" mode="md">
+              <ng-template>
+                <ion-datetime presentation="date-time" size="cover" [ngModel]="validTo" (ngModelChange)="validTo = $event; onTimeChange()" [showDefaultButtons]="true"></ion-datetime>
+              </ng-template>
+            </ion-popover>
+          </section>
+          <p class="pk-err" *ngIf="timeError">{{timeError}}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Slot -->
+      <ion-card class="section-card theme-indigo" *ngIf="zone_id && !timeError">
+        <div class="section-header">
+          <div class="section-icon"><ion-icon name="grid-outline"></ion-icon></div>
+          <h3>Pick a slot</h3>
+          <span class="pk-hold" *ngIf="selectedSlot" [class.low]="holdSeconds < 60">
+            <ion-icon name="hourglass-outline"></ion-icon> {{holdText}}
+          </span>
+        </div>
+        <ion-card-content>
+          <div class="fb-loading" *ngIf="isSlotLoading">
+            <ion-spinner name="lines-sharp"></ion-spinner>
+            <span>Loading slots...</span>
+          </div>
+
+          <ng-container *ngIf="!isSlotLoading">
+            <div class="pk-row" *ngFor="let r of slotRows">
+              <span class="pk-row-label">{{r.label}}</span>
+              <div class="pk-slots">
+                <div class="pk-slot" *ngFor="let s of r.slots" [ngClass]="slotClass(s)" (click)="pickSlot(s)">
+                  <b>{{s.label}}</b>
+                  <small *ngIf="s.tier === 'vip'">VIP</small>
+                  <ion-icon *ngIf="selectedSlot?.id === s.id" name="checkmark-circle"></ion-icon>
+                </div>
+              </div>
+            </div>
+
+            <p class="pk-hint" *ngIf="!slotArr.length">No slots in this zone for the selected time</p>
+
+            <div class="pk-legend" *ngIf="slotArr.length">
+              <span class="lg slot-free">Available</span>
+              <span class="lg slot-on">Selected</span>
+              <span class="lg slot-off">Booked / Held</span>
+              <span class="lg slot-other">Other vehicle type</span>
+            </div>
+          </ng-container>
+        </ion-card-content>
+      </ion-card>
+    </ion-content>
+
+    <ion-footer class="app-footer">
+      <ion-toolbar>
+        <ion-row>
+          <ion-col size="5">
+            <ion-button expand="block" shape="round" fill="outline" color="medium" (click)="closeBook()">Cancel</ion-button>
+          </ion-col>
+          <ion-col size="7">
+            <ion-button expand="block" shape="round" class="submit-btn" [disabled]="!selectedSlot || isSubmitting" (click)="confirmBooking()">
+              Confirm Booking
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-toolbar>
+    </ion-footer>
+  </ng-template>
+</ion-modal>
+
+<!-- ===== Vehicles ===== -->
+<ion-modal [isOpen]="isVehicleOpen" (willDismiss)="isVehicleOpen = false">
+  <ng-template>
+    <ion-header class="picker-header">
+      <ion-toolbar class="picker-toolbar">
+        <div class="picker-title">
+          <ion-icon name="car-outline"></ion-icon>
+          <span>My Vehicles ({{vehicleArr.length}})</span>
+        </div>
+        <ion-buttons slot="end">
+          <ion-button class="close-btn" (click)="isVehicleOpen = false">
+            <ion-icon slot="icon-only" name="close"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="picker-content">
+
+      <ion-card class="section-card theme-amber">
+        <div class="section-header">
+          <div class="section-icon"><ion-icon name="add-outline"></ion-icon></div>
+          <h3>Add vehicle</h3>
+        </div>
+        <ion-card-content>
+          <section class="inputbox" (click)="pickVehicleType()">
+            <ion-text color="primary">Vehicle type <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none">
+              <ion-input type="text" [value]="vehicleTypeName" placeholder="Select vehicle type" readonly></ion-input>
+              <ion-icon name="chevron-down-outline" slot="end" color="medium"></ion-icon>
+            </ion-item>
+          </section>
+          <section class="inputbox">
+            <ion-text color="primary">Vehicle number <ion-text color="danger">*</ion-text></ion-text>
+            <ion-item lines="none">
+              <ion-input type="text" [(ngModel)]="newVehicleNumber" placeholder="e.g. KA01AB1234" maxlength="64"></ion-input>
+            </ion-item>
+          </section>
+          <ion-button expand="block" class="submit-btn" [disabled]="isVehicleSaving" (click)="addVehicle()">Add Vehicle</ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <div class="pk-vehicle" *ngFor="let v of vehicleArr">
+        <ion-icon class="pk-star" [name]="v.is_default ? 'star' : 'star-outline'" (click)="setDefault(v)"></ion-icon>
+        <div class="pk-vehicle-info">
+          <b>{{v.vehicle_number}}</b>
+          <small>{{vehicleLabel(v.vehicle_type)}}{{v.is_default ? ' · Default' : ''}}</small>
+        </div>
+        <ion-button fill="clear" color="danger" (click)="deleteVehicle(v)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="picker-empty" *ngIf="!vehicleArr.length">
+        <ion-icon name="car-outline"></ion-icon>
+        <p>No vehicles yet</p>
+        <span>Add at least one vehicle to book parking</span>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Sab selects ka search picker -->
+<app-pk-picker></app-pk-picker>
